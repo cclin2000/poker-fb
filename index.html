@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>撲克牌比大小 — 跟小黑對決</title>
-<meta name="description" content="跟小黑抽牌比大小：A 最大、同點比花色，下注、連勝加碼、排行榜。">
+<meta name="description" content="跟小黑抽牌比大小：A 最大、同點比花色，總勝場榜與連勝紀錄榜。">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -14,8 +14,6 @@
     color: #f5f1e6; min-height: 100vh; overflow-x: hidden;
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px 48px; }
-
-  /* ===== 頂部大按鈕（固定） ===== */
   .topbar {
     position: sticky; top: 0; z-index: 50;
     background: rgba(7,42,32,.92); backdrop-filter: blur(6px);
@@ -28,86 +26,25 @@
     padding: 16px 8px; font-size: 1.25rem; font-weight: 800; letter-spacing: .04em;
     color: #2a1c00; background: linear-gradient(180deg, #ffe08a, #ffb52e);
     box-shadow: 0 4px 0 #b97a08, 0 8px 18px rgba(0,0,0,.35);
-    transition: transform .08s ease, filter .15s ease;
   }
   .big-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b97a08; }
   .big-btn.auto { background: linear-gradient(180deg, #9be7c4, #2fbf71); color: #04240f;
                   box-shadow: 0 4px 0 #177245, 0 8px 18px rgba(0,0,0,.35); }
   .big-btn:disabled { filter: grayscale(.7) brightness(.75); cursor: not-allowed; }
-  .stop-btn {
-    display: none; width: 100%; margin-top: 10px; border: 0; border-radius: 12px;
-    padding: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
-    background: #e5484d; color: #fff;
-  }
+  .stop-btn { display: none; width: 100%; margin-top: 10px; border: 0; border-radius: 12px;
+    padding: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; background: #e5484d; color: #fff; }
   .progress { display: none; margin-top: 10px; height: 14px; border-radius: 8px;
               background: rgba(255,255,255,.15); overflow: hidden; }
   .progress > div { height: 100%; width: 0%; background: #ffd76a; transition: width .1s linear; }
   .progress-label { display: none; text-align: center; margin-top: 6px; font-weight: 700; }
-
-  h1 { text-align: center; font-size: 1.6rem; margin: 18px 0 4px; }
-  .subtitle { text-align: center; color: #cfe3d6; margin: 0 0 14px; font-size: .95rem; }
-
-  .panel {
-    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
-    border-radius: 16px; padding: 14px; margin-bottom: 14px;
-  }
-  .notice {
-    display: none; background: rgba(255,181,46,.16); border: 1px solid rgba(255,181,46,.55);
+  h1 { text-align: center; font-size: 1.6rem; margin: 16px 0 4px; }
+  .subtitle { text-align: center; color: #cfe3d6; margin: 0 0 10px; font-size: .95rem; }
+  .panel { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .notice { display: none; background: rgba(255,181,46,.16); border: 1px solid rgba(255,181,46,.55);
     color: #ffe2a8; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
-    font-size: .92rem; text-align: center;
-  }
-
-  /* ===== 身分列 ===== */
-  .identity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .identity img.avatar {
-    width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
-    border: 2px solid #ffd76a; background: #fff; display: none;
-  }
-  .identity .who { flex: 1 1 140px; min-width: 0; }
-  .identity .who .name { font-weight: 800; font-size: 1.1rem; word-break: break-all; }
-  .identity .who .sub { color: #cfe3d6; font-size: .85rem; }
-  .fb-btn {
-    border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer;
-    background: #1877f2; color: #fff; font-weight: 800; font-size: 1rem;
-  }
-  .fb-btn:disabled { background: #5b6b7a; cursor: not-allowed; }
-  .manual { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .manual input {
-    flex: 1 1 160px; min-width: 0; padding: 11px 12px; border-radius: 10px;
-    border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: #fff;
-    font-size: 1rem;
-  }
-  .manual button {
-    border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer;
-    background: #ffd76a; color: #2a1c00; font-weight: 800; font-size: 1rem;
-  }
-
-  /* ===== 計分板 ===== */
-  .scoreboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
-  .scoreboard .cell { background: rgba(0,0,0,.22); border-radius: 12px; padding: 10px 4px; }
-  .scoreboard .num { font-size: 1.3rem; font-weight: 800; color: #ffd76a; }
-  .scoreboard .label { font-size: .8rem; color: #cfe3d6; margin-top: 2px; }
-  .goalbar { margin-top: 12px; height: 12px; border-radius: 7px; background: rgba(255,255,255,.15); overflow: hidden; }
-  .goalbar > div { height: 100%; width: 50%; background: linear-gradient(90deg,#2fbf71,#ffd76a); transition: width .3s ease; }
-  .goaltext { text-align: center; font-size: .88rem; color: #cfe3d6; margin-top: 6px; }
-
-  /* ===== 下注 ===== */
-  .bets { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .bets .bets-label { font-weight: 800; }
-  .bet-btn {
-    flex: 1 1 60px; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25);
-    color: #fff; border-radius: 999px; padding: 10px 0; font-size: 1.05rem; font-weight: 800; cursor: pointer;
-  }
-  .bet-btn.selected { border-color: #ffd76a; background: #ffd76a; color: #2a1c00; }
-  .bet-btn:disabled { opacity: .45; cursor: not-allowed; }
-  .tool-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .tool-btn {
-    border: 1px solid rgba(255,255,255,.35); background: transparent; color: #f5f1e6;
-    border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: .92rem; font-weight: 700;
-  }
-
-  /* ===== 牌桌 ===== */
-  .table { display: flex; justify-content: space-around; align-items: flex-start; gap: 10px; padding: 8px 0 2px; }
+    font-size: .92rem; text-align: center; }
+  .table { display: flex; justify-content: space-around; align-items: flex-start; gap: 10px; padding: 4px 0 2px; }
   .side { text-align: center; flex: 1 1 0; min-width: 0; }
   .side .side-name { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; word-break: break-all; }
   .vs { align-self: center; font-weight: 900; font-size: 1.3rem; color: #ffd76a; }
@@ -115,15 +52,11 @@
   @media (max-width: 380px) { .card-scene { width: 100px; height: 142px; } }
   .card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s ease; }
   .card.flipped { transform: rotateY(180deg); }
-  .card-face {
-    position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden;
+  .card-face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden;
     -webkit-backface-visibility: hidden; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,.4);
-  }
-  .card-back {
-    background: repeating-linear-gradient(45deg, #b91c1c 0 10px, #991b1b 10px 20px);
-    border: 4px solid #fff; color: #fff; font-size: 2.2rem;
-  }
+    align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .card-back { background: repeating-linear-gradient(45deg, #b91c1c 0 10px, #991b1b 10px 20px);
+    border: 4px solid #fff; color: #fff; font-size: 2.2rem; }
   .card-front { background: #fff; color: #111; transform: rotateY(180deg); border: 1px solid #ddd; }
   .card-front.red { color: #d61f2c; }
   .card-front .rank { font-size: 2.6rem; font-weight: 900; line-height: 1; }
@@ -133,24 +66,32 @@
   .result.win { color: #7be495; } .result.lose { color: #ff9a9e; }
   .summary { display: none; text-align: center; background: rgba(47,191,113,.16);
              border: 1px solid rgba(47,191,113,.6); border-radius: 12px; padding: 12px; margin-top: 10px; font-weight: 700; }
-
-  /* ===== 歷史 / 排行榜 ===== */
+  .identity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .identity img.avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+    border: 2px solid #ffd76a; background: #fff; display: none; }
+  .identity .who { flex: 1 1 140px; min-width: 0; }
+  .identity .who .name { font-weight: 800; font-size: 1.1rem; word-break: break-all; }
+  .identity .who .sub { color: #cfe3d6; font-size: .85rem; }
+  .fb-btn { border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer;
+    background: #1877f2; color: #fff; font-weight: 800; font-size: 1rem; }
+  .fb-btn:disabled { background: #5b6b7a; cursor: not-allowed; }
+  .scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .scoreboard .cell { background: rgba(0,0,0,.22); border-radius: 12px; padding: 10px 4px; }
+  .scoreboard .num { font-size: 1.25rem; font-weight: 800; color: #ffd76a; }
+  .scoreboard .label { font-size: .8rem; color: #cfe3d6; margin-top: 2px; }
+  .xiaohai { text-align: center; }
+  .xiaohai .num { font-size: 1.4rem; font-weight: 900; color: #ffd76a; margin-top: 4px; }
   h2 { font-size: 1.15rem; margin: 0 0 10px; }
-  .history { list-style: none; margin: 0; padding: 0; font-size: .93rem; }
-  .history li { padding: 6px 2px; border-bottom: 1px dashed rgba(255,255,255,.15); }
-  .history li:last-child { border-bottom: 0; }
   .empty { color: #cfe3d6; font-size: .93rem; }
   .board { list-style: none; margin: 0; padding: 0; }
-  .board li {
-    display: flex; align-items: center; gap: 10px; padding: 8px 4px;
-    border-bottom: 1px solid rgba(255,255,255,.12);
-  }
+  .board li { display: flex; align-items: center; gap: 10px; padding: 8px 4px;
+    border-bottom: 1px solid rgba(255,255,255,.12); }
   .board li:last-child { border-bottom: 0; }
   .board .rank-no { width: 2em; text-align: center; font-weight: 900; color: #ffd76a; flex: 0 0 auto; }
   .board img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #fff; flex: 0 0 auto; }
   .board .pinfo { flex: 1 1 auto; min-width: 0; }
   .board .pname { font-weight: 800; word-break: break-all; }
-  .board .pmeta { font-size: .82rem; color: #cfe3d6; }
+  .board .pmeta { font-size: .82rem; color: #cfe3d6; display: block; }
   .board .pbest { font-weight: 900; color: #ffd76a; flex: 0 0 auto; text-align: right; }
   .board .pbest small { display: block; font-weight: 600; color: #cfe3d6; font-size: .72rem; }
   footer { text-align: center; color: #9db8a8; font-size: .85rem; margin-top: 20px; }
@@ -159,8 +100,6 @@
 </head>
 <body>
 <div class="wrap">
-
-  <!-- 兩個大按鈕：固定在最上面 -->
   <div class="topbar">
     <div class="row">
       <button id="btnDraw" class="big-btn" type="button">抽牌對決</button>
@@ -172,56 +111,11 @@
   </div>
 
   <h1>撲克牌比大小</h1>
-  <p class="subtitle">跟小黑 🦒 各抽一張，A 最大，同點比花色 ♠ &gt; ♥ &gt; ♦ &gt; ♣<br>
-  籌碼 1,000 起跳，衝到 2,000 達標；連勝 3 場起獎金加碼 50%</p>
+  <p class="subtitle">跟小黑 🦒 各抽一張，A 最大，同點比花色 ♠ &gt; ♥ &gt; ♦ &gt; ♣</p>
 
-  <div id="demoNotice" class="notice">尚未設定 FB 登入／排行榜後台，目前為本機模式（成績只存在這台裝置）</div>
+  <div id="demoNotice" class="notice">尚未設定 FB 登入／排行榜後台</div>
 
-  <!-- 身分 -->
-  <section class="panel">
-    <div class="identity">
-      <img id="myAvatar" class="avatar" alt="玩家頭像">
-      <div class="who">
-        <div class="name" id="myName">尚未設定名字</div>
-        <div class="sub" id="mySub">用 Facebook 登入，或在下面輸入名字就能玩</div>
-      </div>
-      <button id="btnFb" class="fb-btn" type="button">用 Facebook 登入</button>
-    </div>
-    <div class="manual">
-      <input id="manualName" type="text" maxlength="24" placeholder="或輸入你的名字（不用登入）" autocomplete="nickname">
-      <button id="btnManual" type="button">用這個名字</button>
-    </div>
-  </section>
-
-  <!-- 計分板 -->
-  <section class="panel">
-    <div class="scoreboard">
-      <div class="cell"><div class="num" id="statChips">1,000</div><div class="label">籌碼</div></div>
-      <div class="cell"><div class="num" id="statRecord">0 勝 0 敗</div><div class="label">本輪戰績</div></div>
-      <div class="cell"><div class="num" id="statStreak">0</div><div class="label">目前連勝</div></div>
-      <div class="cell"><div class="num" id="statDeck">52</div><div class="label">牌堆剩餘</div></div>
-    </div>
-    <div class="goalbar"><div id="goalBar"></div></div>
-    <div class="goaltext" id="goalText">目標 2,000 籌碼</div>
-  </section>
-
-  <!-- 下注 -->
-  <section class="panel">
-    <div class="bets">
-      <span class="bets-label">下注</span>
-      <button class="bet-btn" type="button" data-bet="10">10</button>
-      <button class="bet-btn selected" type="button" data-bet="50">50</button>
-      <button class="bet-btn" type="button" data-bet="100">100</button>
-      <button class="bet-btn" type="button" data-bet="200">200</button>
-    </div>
-    <div class="tool-row">
-      <button id="btnSound" class="tool-btn" type="button">音效：關</button>
-      <button id="btnReset" class="tool-btn" type="button">重置籌碼（1,000）</button>
-      <button id="btnShuffle" class="tool-btn" type="button">重新洗牌</button>
-    </div>
-  </section>
-
-  <!-- 牌桌 -->
+  <!-- 牌桌（往上移） -->
   <section class="panel">
     <div class="table">
       <div class="side">
@@ -240,136 +134,108 @@
         </div></div>
       </div>
     </div>
-    <div class="result" id="resultText">按上面「抽牌對決」開始！</div>
+    <div class="result" id="resultText">先用 Facebook 登入，再按「抽牌對決」！</div>
     <div class="summary" id="autoSummary"></div>
   </section>
 
-  <!-- 最近對局 -->
+  <!-- 身分：只能 FB 登入 -->
   <section class="panel">
-    <h2>最近對局</h2>
-    <ul class="history" id="historyList"><li class="empty">還沒有對局紀錄</li></ul>
+    <div class="identity">
+      <img id="myAvatar" class="avatar" alt="玩家頭像">
+      <div class="who">
+        <div class="name" id="myName">尚未登入</div>
+        <div class="sub" id="mySub">用 Facebook 登入，勝場會累計到排行榜</div>
+      </div>
+      <button id="btnFb" class="fb-btn" type="button">用 Facebook 登入</button>
+    </div>
   </section>
 
-  <!-- 排行榜 -->
+  <!-- 你的累計戰績 -->
   <section class="panel">
-    <h2>排行榜（依最高籌碼）</h2>
-    <ol class="board" id="boardList"><li class="empty">載入中…</li></ol>
+    <div class="scoreboard">
+      <div class="cell"><div class="num" id="statRecord">0 勝 0 敗</div><div class="label">你的總戰績（累計）</div></div>
+      <div class="cell"><div class="num" id="statStreak">0</div><div class="label">目前連勝</div></div>
+      <div class="cell"><div class="num" id="statBestStreak">0</div><div class="label">最佳連勝</div></div>
+    </div>
   </section>
 
-  <footer>
-    <a href="privacy.html">隱私政策</a> ・ 純休閒遊戲，籌碼沒有真實價值
-  </footer>
+  <!-- 小黑總戰績 -->
+  <section class="panel xiaohai">
+    <h2>🦒 小黑總戰績（對所有玩家累計）</h2>
+    <div class="num" id="xiaohaiRecord">載入中…</div>
+  </section>
+
+  <!-- 排行榜：上下排 -->
+  <section class="panel">
+    <h2>🏆 總勝場榜</h2>
+    <ol class="board" id="winsBoard"><li class="empty">載入中…</li></ol>
+  </section>
+  <section class="panel">
+    <h2>🔥 連勝紀錄榜</h2>
+    <ol class="board" id="streakBoard"><li class="empty">載入中…</li></ol>
+  </section>
+
+  <footer><a href="privacy.html">隱私政策</a> ・ 純休閒遊戲</footer>
 </div>
 
 <script src="config.js"></script>
 <script>
 (function () {
   "use strict";
-
-  // ---------- 設定 ----------
   var CFG = window.GAME_CONFIG || { facebookAppId: "", firebase: {} };
   var FB_CONFIGURED = !!(CFG.facebookAppId && String(CFG.facebookAppId).trim());
   var FB_CFG = CFG.firebase || {};
   var FIREBASE_CONFIGURED = !!(FB_CFG.apiKey && FB_CFG.projectId && FB_CFG.appId);
-  var DEMO_MODE = !FB_CONFIGURED || !FIREBASE_CONFIGURED;
-
-  var START_CHIPS = 1000, GOAL_CHIPS = 2000;
+  var XIAOHAI_ID = "xiaohai";
   var SUITS = [
-    { sym: "♠", order: 4, red: false },
-    { sym: "♥", order: 3, red: true },
-    { sym: "♦", order: 2, red: true },
-    { sym: "♣", order: 1, red: false }
+    { sym: "♠", order: 4, red: false }, { sym: "♥", order: 3, red: true },
+    { sym: "♦", order: 2, red: true }, { sym: "♣", order: 1, red: false }
   ];
   var RANK_LABEL = { 11: "J", 12: "Q", 13: "K", 14: "A" };
 
-  // ---------- 狀態 ----------
-  var deck = [];
-  var chips = START_CHIPS;
-  var bet = 50;
-  var sessionWins = 0, sessionLosses = 0, streak = 0, sessionBestStreak = 0;
-  var soundOn = false;
-  var busy = false;           // 手動翻牌動畫中
-  var autoRunning = false, autoStopRequested = false;
-  var identity = null;        // { id, name, avatarUrl, source: 'facebook'|'manual' }
-  // 累計成績（排行榜用）：換身分時載入該玩家既有紀錄
-  var totals = freshTotals();
-  var history = [];
+  var streak = 0, busy = false, autoRunning = false, autoStopRequested = false;
+  var identity = null;
+  var totals = { wins: 0, losses: 0, games: 0, bestStreak: 0 };
+  var pendingXiaohai = { wins: 0, losses: 0 }; // 尚未寫入雲端的小黑勝敗增量
 
-  function freshTotals() {
-    return { wins: 0, losses: 0, games: 0, bestStreak: 0, bestChips: START_CHIPS };
-  }
-
-  // ---------- DOM ----------
   function $(id) { return document.getElementById(id); }
   var els = {
     btnDraw: $("btnDraw"), btnAuto: $("btnAuto"), btnStop: $("btnStop"),
     autoProgress: $("autoProgress"), autoProgressBar: $("autoProgressBar"),
-    autoProgressLabel: $("autoProgressLabel"),
-    demoNotice: $("demoNotice"), btnFb: $("btnFb"),
-    myAvatar: $("myAvatar"), myName: $("myName"), mySub: $("mySub"),
-    manualName: $("manualName"), btnManual: $("btnManual"),
-    statChips: $("statChips"), statRecord: $("statRecord"),
-    statStreak: $("statStreak"), statDeck: $("statDeck"),
-    goalBar: $("goalBar"), goalText: $("goalText"),
-    btnSound: $("btnSound"), btnReset: $("btnReset"), btnShuffle: $("btnShuffle"),
+    autoProgressLabel: $("autoProgressLabel"), demoNotice: $("demoNotice"),
+    btnFb: $("btnFb"), myAvatar: $("myAvatar"), myName: $("myName"), mySub: $("mySub"),
+    statRecord: $("statRecord"), statStreak: $("statStreak"), statBestStreak: $("statBestStreak"),
+    xiaohaiRecord: $("xiaohaiRecord"),
     playerCard: $("playerCard"), aiCard: $("aiCard"),
     playerFace: $("playerFace"), aiFace: $("aiFace"),
-    playerSideName: $("playerSideName"),
-    resultText: $("resultText"), autoSummary: $("autoSummary"),
-    historyList: $("historyList"), boardList: $("boardList")
+    playerSideName: $("playerSideName"), resultText: $("resultText"),
+    autoSummary: $("autoSummary"), winsBoard: $("winsBoard"), streakBoard: $("streakBoard")
   };
-  var betBtns = Array.prototype.slice.call(document.querySelectorAll(".bet-btn"));
-
   function fmt(n) { return Number(n).toLocaleString("zh-TW"); }
-
-  // ---------- 音效（WebAudio 簡單嗶聲） ----------
-  var audioCtx = null;
-  function beep(freq, dur) {
-    if (!soundOn) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = freq; o.type = "sine";
-      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
-    } catch (e) { /* 音效失敗不影響遊戲 */ }
-  }
-
-  // ---------- 牌組 ----------
-  function buildDeck() {
-    deck = [];
-    SUITS.forEach(function (s) {
-      for (var r = 2; r <= 14; r++) deck.push({ rank: r, suit: s });
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-    for (var i = deck.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
-    }
   }
-  function drawCard() {
-    if (deck.length < 2) buildDeck(); // 牌堆用完自動重洗
-    return deck.pop();
+
+  // 每局隨機抽兩張不同的牌（不需牌堆/洗牌）
+  function drawPair() {
+    var cards = [];
+    SUITS.forEach(function (s) { for (var r = 2; r <= 14; r++) cards.push({ rank: r, suit: s }); });
+    var i = Math.floor(Math.random() * 52), j;
+    do { j = Math.floor(Math.random() * 52); } while (j === i);
+    return [cards[i], cards[j]];
   }
   function cardLabel(c) { return c.suit.sym + (RANK_LABEL[c.rank] || c.rank); }
-  // 回傳 1 玩家贏 / -1 小黑贏（同點比花色，兩張牌不會完全相同）
   function compare(p, a) {
     if (p.rank !== a.rank) return p.rank > a.rank ? 1 : -1;
     return p.suit.order > a.suit.order ? 1 : -1;
   }
 
-  // ---------- 畫面更新 ----------
   function renderStats() {
-    els.statChips.textContent = fmt(chips);
-    els.statRecord.textContent = sessionWins + " 勝 " + sessionLosses + " 敗";
+    els.statRecord.textContent = fmt(totals.wins) + " 勝 " + fmt(totals.losses) + " 敗";
     els.statStreak.textContent = streak;
-    els.statDeck.textContent = deck.length;
-    var pct = Math.max(0, Math.min(100, chips / GOAL_CHIPS * 100));
-    els.goalBar.style.width = pct + "%";
-    els.goalText.textContent = chips >= GOAL_CHIPS
-      ? "🎉 已達標 2,000 籌碼！可以繼續衝，或重置再玩一輪"
-      : "目標 2,000 籌碼，還差 " + fmt(GOAL_CHIPS - chips);
+    els.statBestStreak.textContent = totals.bestStreak;
   }
   function renderCard(cardEl, faceEl, card) {
     faceEl.className = "card-face card-front" + (card.suit.red ? " red" : "");
@@ -381,425 +247,243 @@
     renderCard(els.playerCard, els.playerFace, p);
     renderCard(els.aiCard, els.aiFace, a);
     [els.playerCard, els.aiCard].forEach(function (el) {
-      el.classList.remove("flipped");
-      void el.offsetWidth; // 強制重繪，讓翻牌動畫重播
-      el.classList.add("flipped");
+      el.classList.remove("flipped"); void el.offsetWidth; el.classList.add("flipped");
     });
   }
   function setResult(text, cls) {
     els.resultText.textContent = text;
     els.resultText.className = "result" + (cls ? " " + cls : "");
   }
-  function pushHistory(text) {
-    history.unshift(text);
-    if (history.length > 10) history.length = 10;
-    els.historyList.innerHTML = history.map(function (h) {
-      return "<li>" + escapeHtml(h) + "</li>";
-    }).join("");
-  }
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
   function setControlsEnabled(enabled) {
     els.btnDraw.disabled = !enabled;
     els.btnAuto.disabled = !enabled;
-    betBtns.forEach(function (b) { b.disabled = !enabled; });
-    els.btnReset.disabled = !enabled;
-    els.btnShuffle.disabled = !enabled;
   }
 
-  // ---------- 核心：一局 ----------
-  // 回傳 { win, delta, p, a, usedBet }；籌碼不足時自動降注到可負擔的最高檔
   function playRound() {
-    var usedBet = bet;
-    var tiers = [200, 100, 50, 10];
-    if (usedBet > chips) {
-      usedBet = 0;
-      for (var i = 0; i < tiers.length; i++) {
-        if (tiers[i] <= chips) { usedBet = tiers[i]; break; }
-      }
-      if (!usedBet) usedBet = chips; // 籌碼 < 10 時全押剩餘
-    }
-    var p = drawCard(), a = drawCard();
+    var pair = drawPair(), p = pair[0], a = pair[1];
     var win = compare(p, a) > 0;
-    var delta;
-    if (win) {
-      streak += 1;
-      sessionWins += 1;
-      var bonus = streak >= 3 ? Math.floor(usedBet / 2) : 0; // 連勝3起加碼50%
-      delta = usedBet + bonus;
-    } else {
-      streak = 0;
-      sessionLosses += 1;
-      delta = -usedBet;
-    }
-    chips += delta;
-    if (streak > sessionBestStreak) sessionBestStreak = streak;
-    // 累計成績
+    if (win) { streak += 1; totals.wins += 1; pendingXiaohai.losses += 1; }
+    else { streak = 0; totals.losses += 1; pendingXiaohai.wins += 1; }
     totals.games += 1;
-    if (win) totals.wins += 1; else totals.losses += 1;
     if (streak > totals.bestStreak) totals.bestStreak = streak;
-    if (chips > totals.bestChips) totals.bestChips = chips;
-    return { win: win, delta: delta, p: p, a: a, usedBet: usedBet };
+    return { win: win, p: p, a: a };
   }
 
-  function describeRound(r) {
-    return "你 " + cardLabel(r.p) + " vs 小黑 " + cardLabel(r.a) + " — " +
-      (r.win ? "贏 +" + fmt(r.delta) : "輸 " + fmt(r.delta)) +
-      "（下注 " + fmt(r.usedBet) + (r.win && streak >= 3 ? "，含連勝加碼" : "") + "）";
+  function ensureIdentity() {
+    if (identity) return true;
+    setResult("先用 Facebook 登入才能玩！", "lose");
+    return false;
   }
 
-  // ---------- 手動抽牌 ----------
   function manualDraw() {
-    if (busy || autoRunning) return;
-    if (!ensureIdentity()) return;
-    if (chips <= 0) { setResult("籌碼歸零了，按「重置籌碼」再來一輪！", "lose"); return; }
+    if (busy || autoRunning || !ensureIdentity()) return;
     busy = true; setControlsEnabled(false);
     els.autoSummary.style.display = "none";
     var r = playRound();
     flipCards(r.p, r.a);
     setTimeout(function () {
       (r.win ? els.playerCard : els.aiCard).classList.add("winner");
-      setResult(r.win ? "🎉 你贏了 +" + fmt(r.delta) : "小黑贏了 " + fmt(r.delta),
-                r.win ? "win" : "lose");
-      beep(r.win ? 880 : 220, 0.18);
-      pushHistory(describeRound(r));
+      setResult(r.win ? "🎉 你贏了！連勝 " + streak : "小黑贏了", r.win ? "win" : "lose");
       renderStats();
-      saveScore();       // 每局更新排行榜
-      refreshBoard();
+      saveScore(); refreshBoards();
       busy = false; setControlsEnabled(true);
     }, 480);
   }
 
-  // ---------- 自動玩 100 次 ----------
   function autoPlay() {
-    if (busy || autoRunning) return;
-    if (!ensureIdentity()) return;
-    if (chips <= 0) { setResult("籌碼歸零了，按「重置籌碼」再來一輪！", "lose"); return; }
+    if (busy || autoRunning || !ensureIdentity()) return;
     autoRunning = true; autoStopRequested = false;
     setControlsEnabled(false);
     els.btnStop.style.display = "block";
     els.autoProgress.style.display = "block";
     els.autoProgressLabel.style.display = "block";
     els.autoSummary.style.display = "none";
-
-    var total = 100, done = 0;
-    var startChips = chips, startWins = sessionWins, startLosses = sessionLosses;
-    var batchBestStreak = 0;
-
+    var total = 100, done = 0, w = 0, l = 0, batchBest = 0;
     var timer = setInterval(function () {
-      if (autoStopRequested || done >= total || chips <= 0) {
-        clearInterval(timer);
-        finishAuto();
-        return;
-      }
+      if (autoStopRequested || done >= total) { clearInterval(timer); finishAuto(); return; }
       var r = playRound();
-      done += 1;
-      if (streak > batchBestStreak) batchBestStreak = streak;
+      done += 1; if (r.win) w += 1; else l += 1;
+      if (streak > batchBest) batchBest = streak;
       flipCards(r.p, r.a);
       (r.win ? els.playerCard : els.aiCard).classList.add("winner");
-      setResult((r.win ? "🎉 +" : "") + fmt(r.delta) + "　你 " + cardLabel(r.p) +
-                " vs 小黑 " + cardLabel(r.a), r.win ? "win" : "lose");
+      setResult("你 " + cardLabel(r.p) + " vs 小黑 " + cardLabel(r.a) +
+                (r.win ? " — 你贏" : " — 小黑贏"), r.win ? "win" : "lose");
       els.autoProgressBar.style.width = (done / total * 100) + "%";
       els.autoProgressLabel.textContent = "自動玩進行中：" + done + " / " + total;
       renderStats();
     }, 70);
-
     function finishAuto() {
       autoRunning = false;
       els.btnStop.style.display = "none";
       els.autoProgress.style.display = "none";
       els.autoProgressLabel.style.display = "none";
       setControlsEnabled(true);
-      var w = sessionWins - startWins, l = sessionLosses - startLosses;
-      var diff = chips - startChips;
-      var reason = chips <= 0 ? "（籌碼歸零，提前結束）"
-                 : (done < total ? "（已手動停止）" : "");
-      els.autoSummary.innerHTML =
-        "自動玩結算" + reason + "：共 " + done + " 局，" + w + " 勝 " + l + " 敗<br>" +
-        "籌碼 " + fmt(startChips) + " → " + fmt(chips) +
-        "（" + (diff >= 0 ? "+" : "") + fmt(diff) + "），本輪最高連勝 " + batchBestStreak;
+      els.autoSummary.innerHTML = "自動玩結算" + (done < total ? "（已手動停止）" : "") +
+        "：共 " + done + " 局，" + w + " 勝 " + l + " 敗，本輪最高連勝 " + batchBest;
       els.autoSummary.style.display = "block";
-      pushHistory("自動玩 " + done + " 局：" + w + " 勝 " + l + " 敗，籌碼 " +
-                  (diff >= 0 ? "+" : "") + fmt(diff));
-      beep(diff >= 0 ? 880 : 220, 0.25);
       renderStats();
-      saveScore();       // 整批彙總後更新一次排行榜
-      refreshBoard();
+      saveScore(); refreshBoards();
     }
   }
 
-  // ---------- 身分 ----------
-  function ensureIdentity() {
-    if (identity) return true;
-    var name = els.manualName.value.trim();
-    if (name) { setManualIdentity(name); return true; }
-    setResult("先用 Facebook 登入，或輸入名字再開始！", "lose");
-    els.manualName.focus();
-    return false;
-  }
-  function manualSlug(name) {
-    return "manual_" + name.trim().toLowerCase().replace(/\s+/g, "_").slice(0, 60);
-  }
-  function setManualIdentity(name) {
-    identity = { id: manualSlug(name), name: name, avatarUrl: "", source: "manual" };
-    afterIdentitySet("本機名字模式");
-  }
-  function setFacebookIdentity(id, name, avatarUrl) {
-    identity = { id: String(id), name: name, avatarUrl: avatarUrl || "", source: "facebook" };
-    afterIdentitySet("已用 Facebook 登入");
-  }
-  function afterIdentitySet(subText) {
-    els.myName.textContent = identity.name;
-    els.mySub.textContent = subText;
-    els.playerSideName.textContent = identity.name;
-    if (identity.avatarUrl) {
-      els.myAvatar.src = identity.avatarUrl;
-      els.myAvatar.style.display = "block";
-    } else {
-      els.myAvatar.style.display = "none";
-    }
-    try { localStorage.setItem("poker_last_name", identity.name); } catch (e) {}
-    loadTotalsForIdentity();
-  }
-
-  // ---------- 成績儲存：Firestore 或 localStorage ----------
-  var firestore = null; // { db, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp }
-
-  function localBoardKey() { return "poker_local_board"; }
-  function readLocalBoard() {
-    try { return JSON.parse(localStorage.getItem(localBoardKey()) || "{}"); }
-    catch (e) { return {}; }
-  }
-  function writeLocalBoard(board) {
-    try { localStorage.setItem(localBoardKey(), JSON.stringify(board)); } catch (e) {}
-  }
-
-  function loadTotalsForIdentity() {
-    totals = freshTotals();
-    if (!identity) return;
-    if (firestore && identity.source === "facebook") {
-      firestore.getDoc(firestore.doc(firestore.db, "players", identity.id))
-        .then(function (snap) {
-          if (snap.exists()) {
-            var d = snap.data();
-            totals = {
-              wins: d.wins || 0, losses: d.losses || 0, games: d.games || 0,
-              bestStreak: d.bestStreak || 0,
-              bestChips: Math.max(d.bestChips || 0, START_CHIPS)
-            };
-          }
-        })
-        .catch(function (err) { console.warn("讀取成績失敗", err); });
-    } else {
-      var rec = readLocalBoard()[identity.id];
-      if (rec) {
-        totals = {
-          wins: rec.wins || 0, losses: rec.losses || 0, games: rec.games || 0,
-          bestStreak: rec.bestStreak || 0,
-          bestChips: Math.max(rec.bestChips || 0, START_CHIPS)
-        };
-      }
-    }
-  }
-
-  function saveScore() {
-    if (!identity) return;
-    var record = {
-      name: identity.name,
-      avatarUrl: identity.avatarUrl || "",
-      bestChips: totals.bestChips,
-      wins: totals.wins,
-      losses: totals.losses,
-      games: totals.games,
-      bestStreak: totals.bestStreak
+  // ---------- Firestore ----------
+  var firestore = null;
+  function playerRecord() {
+    return {
+      name: identity.name, avatarUrl: identity.avatarUrl || "",
+      bestChips: 1000, wins: totals.wins, losses: totals.losses,
+      games: totals.games, bestStreak: totals.bestStreak,
+      updatedAt: firestore.serverTimestamp()
     };
-    if (firestore && identity.source === "facebook") {
-      record.updatedAt = firestore.serverTimestamp();
-      firestore.setDoc(firestore.doc(firestore.db, "players", identity.id), record)
-        .catch(function (err) { console.warn("儲存成績失敗", err); });
-    } else {
-      record.updatedAt = Date.now();
-      var board = readLocalBoard();
-      board[identity.id] = record;
-      writeLocalBoard(board);
+  }
+  function saveScore() {
+    if (!identity || !firestore) return;
+    firestore.setDoc(firestore.doc(firestore.db, "players", identity.id), playerRecord())
+      .catch(function (err) { console.warn("儲存成績失敗", err); });
+    if (pendingXiaohai.wins || pendingXiaohai.losses) {
+      var dw = pendingXiaohai.wins, dl = pendingXiaohai.losses;
+      pendingXiaohai = { wins: 0, losses: 0 };
+      var ref = firestore.doc(firestore.db, "players", XIAOHAI_ID);
+      firestore.getDoc(ref).then(function (snap) {
+        var d = snap.exists() ? snap.data() : { wins: 0, losses: 0, games: 0, bestStreak: 0 };
+        return firestore.setDoc(ref, {
+          name: "小黑", avatarUrl: "", bestChips: 1000,
+          wins: (d.wins || 0) + dw, losses: (d.losses || 0) + dl,
+          games: (d.games || 0) + dw + dl, bestStreak: d.bestStreak || 0,
+          updatedAt: firestore.serverTimestamp()
+        });
+      }).then(refreshXiaohai)
+        .catch(function (err) { console.warn("小黑成績儲存失敗", err); });
     }
   }
-
-  function renderBoard(rows) {
-    if (!rows.length) {
-      els.boardList.innerHTML = '<li class="empty">還沒有人上榜，來當第一個！</li>';
-      return;
-    }
-    els.boardList.innerHTML = rows.map(function (r, i) {
+  function refreshXiaohai() {
+    if (!firestore) { els.xiaohaiRecord.textContent = "—"; return; }
+    firestore.getDoc(firestore.doc(firestore.db, "players", XIAOHAI_ID))
+      .then(function (snap) {
+        var d = snap.exists() ? snap.data() : { wins: 0, losses: 0 };
+        els.xiaohaiRecord.textContent = fmt(d.wins || 0) + " 勝 " + fmt(d.losses || 0) + " 敗";
+      })
+      .catch(function () { els.xiaohaiRecord.textContent = "讀取失敗"; });
+  }
+  function loadTotals() {
+    if (!identity || !firestore) return;
+    firestore.getDoc(firestore.doc(firestore.db, "players", identity.id))
+      .then(function (snap) {
+        if (snap.exists()) {
+          var d = snap.data();
+          totals = { wins: d.wins || 0, losses: d.losses || 0,
+                     games: d.games || 0, bestStreak: d.bestStreak || 0 };
+          renderStats();
+        }
+      })
+      .catch(function (err) { console.warn("讀取成績失敗", err); });
+  }
+  function renderBoard(listEl, rows, metric, unit) {
+    rows = rows.filter(function (r) { return r.id !== XIAOHAI_ID; });
+    if (!rows.length) { listEl.innerHTML = '<li class="empty">還沒有人上榜，來當第一個！</li>'; return; }
+    listEl.innerHTML = rows.map(function (r, i) {
       var rate = r.games ? Math.round(r.wins / r.games * 100) : 0;
       var avatar = r.avatarUrl
         ? '<img src="' + escapeHtml(r.avatarUrl) + '" alt="">'
         : '<img src="data:image/svg+xml;utf8,' +
           encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38"><rect width="38" height="38" fill="#ffd76a"/><text x="19" y="26" font-size="18" text-anchor="middle">🦒</text></svg>') +
           '" alt="">';
-      return "<li>" +
-        '<span class="rank-no">' + (i + 1) + "</span>" + avatar +
+      return "<li>" + '<span class="rank-no">' + (i + 1) + "</span>" + avatar +
         '<span class="pinfo"><span class="pname">' + escapeHtml(r.name || "玩家") + "</span>" +
-        '<span class="pmeta" style="display:block">勝率 ' + rate + "%（" + r.wins + " 勝 " +
-        r.losses + " 敗）・最佳連勝 " + r.bestStreak + "</span></span>" +
-        '<span class="pbest">' + fmt(r.bestChips) + "<small>最高籌碼</small></span></li>";
+        '<span class="pmeta">勝率 ' + rate + "%（" + fmt(r.wins) + " 勝 " + fmt(r.losses) + " 敗）</span></span>" +
+        '<span class="pbest">' + fmt(r[metric] || 0) + "<small>" + unit + "</small></span></li>";
     }).join("");
   }
-
-  function sortRows(rows) {
-    return rows.sort(function (x, y) {
-      if (y.bestChips !== x.bestChips) return y.bestChips - x.bestChips;
-      return y.wins - x.wins;
-    }).slice(0, 20);
-  }
-
-  function refreshBoard() {
-    if (firestore) {
-      var q = firestore.query(
-        firestore.collection(firestore.db, "players"),
-        firestore.orderBy("bestChips", "desc"),
-        firestore.limit(20)
-      );
-      firestore.getDocs(q)
-        .then(function (snap) {
-          var rows = [];
-          snap.forEach(function (d) { rows.push(d.data()); });
-          renderBoard(sortRows(rows));
-        })
-        .catch(function (err) {
-          console.warn("讀取排行榜失敗，改顯示本機榜", err);
-          renderBoard(sortRows(Object.values(readLocalBoard())));
-        });
-    } else {
-      renderBoard(sortRows(Object.values(readLocalBoard())));
-    }
-  }
-
-  // ---------- Firebase 初始化（有設定才載入） ----------
-  function initFirebase() {
-    if (!FIREBASE_CONFIGURED) { refreshBoard(); return; }
-    var base = "https://www.gstatic.com/firebasejs/10.14.1/";
-    Promise.all([
-      import(base + "firebase-app.js"),
-      import(base + "firebase-firestore.js")
-    ]).then(function (mods) {
-      var appMod = mods[0], fsMod = mods[1];
-      var app = appMod.initializeApp({
-        apiKey: FB_CFG.apiKey, authDomain: FB_CFG.authDomain,
-        projectId: FB_CFG.projectId, appId: FB_CFG.appId
-      });
-      firestore = {
-        db: fsMod.getFirestore(app),
-        doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
-        collection: fsMod.collection, query: fsMod.query,
-        orderBy: fsMod.orderBy, limit: fsMod.limit, getDocs: fsMod.getDocs,
-        serverTimestamp: fsMod.serverTimestamp
-      };
-      if (identity) loadTotalsForIdentity();
-      refreshBoard();
-    }).catch(function (err) {
-      console.warn("Firebase 載入失敗，改用本機模式", err);
-      firestore = null;
-      refreshBoard();
-    });
-  }
-
-  // ---------- Facebook 登入 ----------
-  function initFacebook() {
-    if (!FB_CONFIGURED) {
-      els.btnFb.disabled = true;
-      els.btnFb.textContent = "FB 登入未設定";
+  function refreshBoards() {
+    if (!firestore) {
+      els.winsBoard.innerHTML = '<li class="empty">排行榜後台未設定</li>';
+      els.streakBoard.innerHTML = '<li class="empty">排行榜後台未設定</li>';
       return;
     }
+    [["wins", els.winsBoard, "總勝場"], ["bestStreak", els.streakBoard, "最佳連勝"]].forEach(function (cfg) {
+      var q = firestore.query(firestore.collection(firestore.db, "players"),
+        firestore.orderBy(cfg[0], "desc"), firestore.limit(21));
+      firestore.getDocs(q).then(function (snap) {
+        var rows = [];
+        snap.forEach(function (d) { var v = d.data(); v.id = d.id; rows.push(v); });
+        renderBoard(cfg[1], rows.slice(0, 21), cfg[0], cfg[2]);
+      }).catch(function (err) {
+        console.warn("讀取排行榜失敗", err);
+        cfg[1].innerHTML = '<li class="empty">排行榜讀取失敗</li>';
+      });
+    });
+    refreshXiaohai();
+  }
+  function initFirebase() {
+    if (!FIREBASE_CONFIGURED) { refreshBoards(); refreshXiaohai(); return; }
+    var base = "https://www.gstatic.com/firebasejs/10.14.1/";
+    Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")])
+      .then(function (mods) {
+        var app = mods[0].initializeApp({
+          apiKey: FB_CFG.apiKey, authDomain: FB_CFG.authDomain,
+          projectId: FB_CFG.projectId, appId: FB_CFG.appId
+        });
+        var fs = mods[1];
+        firestore = { db: fs.getFirestore(app), doc: fs.doc, getDoc: fs.getDoc,
+          setDoc: fs.setDoc, collection: fs.collection, query: fs.query,
+          orderBy: fs.orderBy, limit: fs.limit, getDocs: fs.getDocs,
+          serverTimestamp: fs.serverTimestamp };
+        if (identity) loadTotals();
+        refreshBoards();
+      })
+      .catch(function (err) { console.warn("Firebase 載入失敗", err); refreshBoards(); });
+  }
+
+  // ---------- Facebook 登入（唯一身分） ----------
+  function setFacebookIdentity(id, name, avatarUrl) {
+    identity = { id: String(id), name: name, avatarUrl: avatarUrl || "" };
+    els.myName.textContent = name;
+    els.mySub.textContent = "已用 Facebook 登入，勝場累計中";
+    els.playerSideName.textContent = name;
+    if (avatarUrl) { els.myAvatar.src = avatarUrl; els.myAvatar.style.display = "block"; }
+    els.btnFb.textContent = "已登入 Facebook";
+    setResult("好，" + name + "，按「抽牌對決」開始！", "");
+    loadTotals();
+  }
+  function initFacebook() {
+    if (!FB_CONFIGURED) { els.btnFb.disabled = true; els.btnFb.textContent = "FB 登入未設定"; return; }
     window.fbAsyncInit = function () {
       FB.init({ appId: String(CFG.facebookAppId).trim(), cookie: true, xfbml: false, version: "v21.0" });
-      FB.getLoginStatus(function (res) {
-        if (res.status === "connected") fetchFacebookProfile();
-      });
+      FB.getLoginStatus(function (res) { if (res.status === "connected") fetchProfile(); });
     };
     var s = document.createElement("script");
     s.src = "https://connect.facebook.net/zh_TW/sdk.js";
     s.async = true; s.defer = true; s.crossOrigin = "anonymous";
     s.onerror = function () {
-      els.btnFb.disabled = true;
-      els.btnFb.textContent = "FB 登入載入失敗";
-      els.mySub.textContent = "Facebook SDK 載入失敗，可先用名字模式玩";
+      els.btnFb.disabled = true; els.btnFb.textContent = "FB 登入載入失敗";
     };
     document.body.appendChild(s);
   }
-  function fetchFacebookProfile() {
+  function fetchProfile() {
     FB.api("/me", { fields: "name,picture.type(large)" }, function (res) {
       if (res && !res.error) {
         var pic = res.picture && res.picture.data ? res.picture.data.url : "";
         setFacebookIdentity(res.id, res.name, pic);
-        els.btnFb.textContent = "已登入 Facebook";
       } else {
-        els.mySub.textContent = "讀取 FB 資料失敗，可先用名字模式玩";
+        els.mySub.textContent = "讀取 FB 資料失敗，請重新登入";
       }
     });
   }
   els.btnFb.addEventListener("click", function () {
     if (!FB_CONFIGURED) return;
-    if (typeof FB === "undefined") {
-      els.mySub.textContent = "Facebook SDK 還在載入，請稍等再試";
-      return;
-    }
+    if (typeof FB === "undefined") { els.mySub.textContent = "Facebook SDK 還在載入，請稍等再試"; return; }
     FB.login(function (res) {
-      if (res.authResponse) fetchFacebookProfile();
-      else els.mySub.textContent = "你取消了 Facebook 登入，可改用名字模式";
+      if (res.authResponse) fetchProfile();
+      else els.mySub.textContent = "你取消了 Facebook 登入";
     }, { scope: "public_profile" });
   });
 
-  // ---------- 事件 ----------
   els.btnDraw.addEventListener("click", manualDraw);
   els.btnAuto.addEventListener("click", autoPlay);
   els.btnStop.addEventListener("click", function () { autoStopRequested = true; });
-  els.btnManual.addEventListener("click", function () {
-    var name = els.manualName.value.trim();
-    if (!name) { els.manualName.focus(); return; }
-    setManualIdentity(name);
-    setResult("好，" + name + "，按「抽牌對決」開始！", "");
-  });
-  els.manualName.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") els.btnManual.click();
-  });
-  betBtns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      bet = Number(b.getAttribute("data-bet"));
-      betBtns.forEach(function (x) { x.classList.toggle("selected", x === b); });
-    });
-  });
-  els.btnSound.addEventListener("click", function () {
-    soundOn = !soundOn;
-    els.btnSound.textContent = "音效：" + (soundOn ? "開" : "關");
-    if (soundOn) beep(660, 0.12);
-  });
-  els.btnReset.addEventListener("click", function () {
-    chips = START_CHIPS; sessionWins = 0; sessionLosses = 0;
-    streak = 0; sessionBestStreak = 0;
-    buildDeck();
-    [els.playerCard, els.aiCard].forEach(function (el) {
-      el.classList.remove("flipped", "winner");
-    });
-    setResult("籌碼重置為 1,000，重新開始！", "");
-    renderStats();
-  });
-  els.btnShuffle.addEventListener("click", function () {
-    buildDeck(); renderStats();
-    setResult("已重新洗牌，牌堆 52 張。", "");
-  });
 
-  // ---------- 啟動 ----------
-  if (DEMO_MODE) els.demoNotice.style.display = "block";
-  buildDeck();
+  if (!FB_CONFIGURED || !FIREBASE_CONFIGURED) els.demoNotice.style.display = "block";
   renderStats();
-  try {
-    var last = localStorage.getItem("poker_last_name");
-    if (last) els.manualName.value = last;
-  } catch (e) {}
   initFirebase();
   initFacebook();
 })();
