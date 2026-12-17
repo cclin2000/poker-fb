@@ -11,7 +11,7 @@ window.GAME_CONFIG = {
 // Facebook App ID
 // 到 developers.facebook.com 建立應用程式後，在主控台上方
 // 就能看到一串數字，貼在引號裡，例如 "1234567890123456"。
-facebookAppId: "1657644035373615",
+facebookAppId: "1727251369063448",
 
 // Firebase 網頁設定
 // 到 console.firebase.google.com 建立專案、新增「網頁應用程式」後，
